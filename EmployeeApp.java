@@ -1,14 +1,27 @@
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Scanner;
 
 
 public class EmployeeApp {
-    // 🔑 Step 1: Connection details (CHANGE these for your DB)
-    static final String DB_URL = "jdbc:mysql://localhost:3306/company?useSSL=false&serverTimezone=UTC";
+    static final String DB_URL = "jdbc:mariadb://localhost:3306/company?useSSL=false";
     static final String DB_USER = "root";         // change if needed
-    static final String DB_PASSWORD = "password"; // change if needed
+    static final String DB_PASSWORD = ""; // change if needed
 
     public static void main(String[] args) {
+        try {
+            Class.forName("org.mariadb.jdbc.Driver");
+            System.out.println("✅ MariaDB driver loaded.");
+        } catch (ClassNotFoundException e) {
+            System.out.println("❌ MariaDB driver not found.");
+            return;
+        }
+
+
         Scanner scanner = new Scanner(System.in);
         try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD)) {
             System.out.println("✅ Connected to database.");
@@ -44,7 +57,6 @@ public class EmployeeApp {
         scanner.close();
     }
 
-    // Step 2: Create table if not exists
     static void createTableIfNotExists(Connection conn) throws SQLException {
         String sql = "CREATE TABLE IF NOT EXISTS employees (" +
                      "id INT AUTO_INCREMENT PRIMARY KEY, " +
@@ -56,7 +68,6 @@ public class EmployeeApp {
         }
     }
 
-    // Step 3: Add employee
     static void addEmployee(Connection conn, Scanner scanner) throws SQLException {
         System.out.print("Enter name: ");
         String name = scanner.nextLine();
@@ -75,7 +86,6 @@ public class EmployeeApp {
         }
     }
 
-    // Step 4: View employees
     static void viewEmployees(Connection conn) throws SQLException {
         String sql = "SELECT * FROM employees";
         try (Statement st = conn.createStatement();
@@ -89,7 +99,6 @@ public class EmployeeApp {
         }
     }
 
-    // Step 5: Update employee
     static void updateEmployee(Connection conn, Scanner scanner) throws SQLException {
         System.out.print("Enter employee ID to update: ");
         int id = scanner.nextInt();
@@ -114,7 +123,6 @@ public class EmployeeApp {
         }
     }
 
-    // Step 6: Delete employee
     static void deleteEmployee(Connection conn, Scanner scanner) throws SQLException {
         System.out.print("Enter employee ID to delete: ");
         int id = scanner.nextInt();
